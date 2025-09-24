@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; margin: 0; padding: 0;}
+  header, footer { background: #4CAF50; color: white; padding: 10px; }
+  h1 { margin: 10px 0; }
+  .login-container, .game-container { padding: 20px; }
+  button { margin: 10px; padding: 10px 20px; font-size: 16px; }
+  .score { margin: 20px 0; font-size: 18px; }
+  .result { margin: 15px 0; font-weight: bold; }
+  .ad { background: #ddd; color: #333; padding: 10px; margin: 10px auto; width: 320px; max-width: 90%; }
+</style>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Rock Paper Scissors</h1>
+  <!-- Top Banner AdSense -->
+  <div class="ad" id="top-ad">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9905309315543268"
+     crossorigin="anonymous"></script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-9905309315543268"
+         data-ad-slot="3013206647"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+</header>
+
+<div class="login-container" id="loginDiv">
+  <h2>Login</h2>
+  <input type="text" id="phoneNumber" placeholder="Phone Number"><br>
+  <input type="text" id="nickname" placeholder="Nickname"><br>
+  <button onclick="login()">Start Game</button>
+</div>
+
+<div class="game-container" id="gameDiv" style="display:none;">
+  <div class="score">Rounds Won: <span id="roundScore">0</span> | Rounds Played: <span id="roundPlayed">0</span></div>
+  <button onclick="play('rock')">🪨 Rock</button>
+  <button onclick="play('paper')">📄 Paper</button>
+  <button onclick="play('scissors')">✂️ Scissors</button>
+  <div class="result" id="result"></div>
+
+  <!-- Inline Banner AdSense -->
+  <div class="ad" id="inline-ad">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9905309315543268"
+     crossorigin="anonymous"></script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-9905309315543268"
+         data-ad-slot="3013206648"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <h3>Leaderboard</h3>
+  <ul id="leaderboard"></ul>
+</div>
+
+<footer>
+  <!-- Bottom Banner AdSense -->
+  <div class="ad" id="bottom-ad">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9905309315543268"
+     crossorigin="anonymous"></script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-9905309315543268"
+         data-ad-slot="3013206649"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+  <p>&copy; 2025 YourGameSite</p>
+</footer>
+
+<script>
+// ------------------- Firebase Setup -------------------
+const firebaseConfig = {
+  apiKey: "AIzaSyB6oytkniAy7YvGonbnjFT46_oet-KSSYE",
+  authDomain: "rock-paper-scissors-e1f1c.firebaseapp.com",
+  databaseURL: "https://rock-paper-scissors-e1f1c-default-rtdb.firebaseio.com",
+  projectId: "rock-paper-scissors-e1f1c",
+  storageBucket: "rock-paper-scissors-e1f1c.firebasestorage.app",
+  messagingSenderId: "521897557787",
+  appId: "1:521897557787:web:4592c6ceaa6bc81b821dbe",
+  measurementId: "G-8HZKCDPEGB"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ------------------- Login -------------------
+let currentUser = "";
+function login() {
+  const phone = document.getElementById('phoneNumber').value.trim();
+  const nick = document.getElementById('nickname').value.trim();
+  if(phone === "" || nick === "") { alert("Enter both fields!"); return; }
+  currentUser = phone + "@" + nick;
+  document.getElementById('loginDiv').style.display = "none";
+  document.getElementById('gameDiv').style.display = "block";
+  loadLeaderboard();
+}
+
+// ------------------- Game Logic -------------------
+let playerWins = 0;
+let roundsPlayed = 0;
+
+function play(playerChoice){
+    const choices = ['rock','paper','scissors'];
+    const computerChoice = choices[Math.floor(Math.random()*3)];
+    let resultText = '';
+
+    if(playerChoice === computerChoice){
+        resultText = `Draw! Both chose ${playerChoice}`;
+    } else if(
+        (playerChoice==='rock' && computerChoice==='scissors') ||
+        (playerChoice==='paper' && computerChoice==='rock') ||
+        (playerChoice==='scissors' && computerChoice==='paper')
+    ){
+        resultText = `You Win! ${playerChoice} beats ${computerChoice}`;
+        playerWins++;
+    } else {
+        resultText = `You Lose! ${computerChoice} beats ${playerChoice}`;
+    }
+
+    roundsPlayed++;
+    document.getElementById('roundScore').textContent = playerWins;
+    document.getElementById('roundPlayed').textContent = roundsPlayed;
+    document.getElementById('result').textContent = resultText;
+
+    if(roundsPlayed === 3){
+        if(playerWins > 1){ 
+            saveScore(currentUser,1); 
+        } else {
+            saveScore(currentUser,0); 
+        }
+        playerWins = 0;
+        roundsPlayed = 0;
+        setTimeout(()=>{document.getElementById('roundScore').textContent = 0; document.getElementById('roundPlayed').textContent = 0; document.getElementById('result').textContent = "";},1500);
+    }
+}
+
+// ------------------- Leaderboard -------------------
+function saveScore(user,points){
+    const ref = db.ref('leaderboard/' + encodeURIComponent(user));
+    ref.get().then(snapshot=>{
+        let currentPoints = snapshot.exists() ? snapshot.val().points : 0;
+        ref.set({points: currentPoints + points}).then(loadLeaderboard);
+    });
+}
+
+function loadLeaderboard(){
+    const ref = db.ref('leaderboard');
+    ref.orderByChild('points').limitToLast(10).get().then(snapshot=>{
+        const lb = document.getElementById('leaderboard');
+        lb.innerHTML = "";
+        let scores = [];
+        snapshot.forEach(child=>{
+            scores.push({user:decodeURIComponent(child.key), points: child.val().points});
+        });
+        scores.sort((a,b)=>b.points - a.points);
+        scores.forEach(entry=>{
+            const li = document.createElement('li');
+            li.textContent = entry.user + " → " + entry.points + " pts";
+            lb.appendChild(li);
+        });
+    });
+}
+</script>
+
+</body>
+</html>
